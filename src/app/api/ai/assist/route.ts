@@ -900,11 +900,10 @@ function getGoogleAI() {
 
 const PRIMARY_MODEL_ID = 'gemini-3.5-flash-lite'
 const FALLBACK_MODEL_ID = 'gemini-3.6-flash'
-const TERTIARY_MODEL_ID = 'gemini-2.5-flash'
 
 async function generateAiText(systemPrompt: string, userPrompt: string): Promise<string> {
   const googleAI = getGoogleAI()
-  const candidateModels = [PRIMARY_MODEL_ID, FALLBACK_MODEL_ID, TERTIARY_MODEL_ID]
+  const candidateModels = [PRIMARY_MODEL_ID, FALLBACK_MODEL_ID]
   let lastErr: any = null
 
   for (const modelId of candidateModels) {
@@ -964,7 +963,7 @@ export async function GET() {
 
   try {
     const googleAI = getGoogleAI()
-    for (const modelId of [PRIMARY_MODEL_ID, FALLBACK_MODEL_ID, TERTIARY_MODEL_ID]) {
+    for (const modelId of [PRIMARY_MODEL_ID, FALLBACK_MODEL_ID]) {
       try {
         const model = googleAI(modelId)
         const res = await generateText({
