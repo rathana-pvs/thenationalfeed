@@ -114,12 +114,12 @@ export default function AdskeeperWidget({
   lazy = true,
   rootMargin,
 }: AdskeeperWidgetProps) {
-  if (!widgetId) return null
-
   const isDev = process.env.NODE_ENV === 'development'
   const containerRef = useRef<HTMLDivElement>(null)
   const [isAllowedDevice, setIsAllowedDevice] = useState<boolean | null>(null)
   const [isInView, setIsInView] = useState(!lazy)
+  // null = still waiting for Adskeeper, true = rendered an ad, false = no fill (collapse the slot)
+  const [isFilled, setIsFilled] = useState<boolean | null>(null)
 
   useEffect(() => {
     if (onlyShowOn === 'desktop') {
@@ -185,6 +185,40 @@ export default function AdskeeperWidget({
 
     return () => clearTimeout(timer)
   }, [widgetId, isDev, isInView, isAllowedDevice])
+
+  // Collapse the reserved space if Adskeeper doesn't fill the slot, so readers
+  // don't scroll past big blank gaps. If an ad arrives later, show it again.
+  useEffect(() => {
+    if (isDev) return
+    if (!isInView || isAllowedDevice !== true) return
+    const slot = containerRef.current?.querySelector('[data-type="_mgwidget"]') as HTMLElement | null
+    if (!slot) return
+
+    // Real ad content = a link, image or iframe. (The empty slot div is stretched
+    // by the flex container, so height alone is not a signal; Adskeeper may also
+    // insert and then remove placeholder nodes when it has no fill.)
+    const hasAd = () => !!slot.querySelector('a[href], img, iframe')
+    let decided = false
+    const check = () => {
+      if (hasAd()) setIsFilled(true)
+      else if (decided) setIsFilled(false)
+    }
+
+    const observer = new MutationObserver(check)
+    observer.observe(slot, { childList: true, subtree: true })
+    const timeout = setTimeout(() => {
+      decided = true
+      setIsFilled(hasAd())
+    }, 8000)
+
+    if (hasAd()) setIsFilled(true)
+    return () => {
+      observer.disconnect()
+      clearTimeout(timeout)
+    }
+  }, [isDev, isInView, isAllowedDevice, widgetId])
+
+  if (!widgetId) return null
 
   if (isDev) {
     if (onlyShowOn === 'desktop' && isAllowedDevice !== true) return null
@@ -430,12 +464,14 @@ export default function AdskeeperWidget({
   if (onlyShowOn === 'desktop' && isAllowedDevice !== true) return null
   if (onlyShowOn === 'mobile' && isAllowedDevice !== true) return null
 
-  const minHeightClass = getMinHeightClass(adType)
+  const minHeightClass = isFilled === false ? '' : getMinHeightClass(adType)
+  const spacingClass = isFilled === false ? 'my-0' : 'my-6'
 
   return (
     <div
       ref={containerRef}
-      className={`adskeeper-widget-container my-6 w-full flex justify-center ${minHeightClass} ${className}`}
+      className={`adskeeper-widget-container ${spacingClass} w-full flex justify-center ${minHeightClass} ${className}`}
+      data-ad-filled={isFilled === null ? undefined : String(isFilled)}
       data-ad-type={adType}
     >
       {isInView && (

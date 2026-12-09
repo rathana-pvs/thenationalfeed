@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const ogImageUrl = getMediaUrl(article.coverImage)
 
   return {
-    title: `${title} — ${siteName}`,
+    title,
     description,
     alternates: {
       canonical: `/article/${articleSlug}`,
@@ -86,16 +86,23 @@ export default async function ArticlePage({ params }: PageProps) {
     }).catch(() => {})
   }
 
-  const [article, allArticlesRes, relatedArticles] = await Promise.all([
+  const [article, allArticlesRes] = await Promise.all([
     getArticle(articleSlug),
     getArticles({ limit: 10 }),
-    getArticle(articleSlug).then(a => a ? getRelatedArticles(a.id) : []),
   ])
 
   if (!article) notFound()
 
+  const relatedArticles = await getRelatedArticles(article.id)
+
   const allArticles = allArticlesRes.docs || []
   const heroImage = getMediaUrl(article.coverImage)
+  // Skip captions that just repeat the headline (common with scraped/imported stories)
+  const normalize = (t?: string) => (t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+  const captionText = normalize(article.coverImage?.caption)
+  const titleText = normalize(article.title)
+  const showCaption =
+    !!captionText && captionText !== titleText && !titleText.startsWith(captionText) && !captionText.startsWith(titleText)
   const keyPoints = extractKeyPoints(article)
   const catName = article.category?.name || 'World'
   const catSlug = article.category?.slug || 'world'
@@ -178,7 +185,7 @@ export default async function ArticlePage({ params }: PageProps) {
                     sizes="(max-width: 700px) 100vw, 720px"
                   />
                 </div>
-                {article.coverImage?.caption && (
+                {showCaption && (
                   <figcaption className="article-caption">{article.coverImage.caption}</figcaption>
                 )}
               </figure>
@@ -204,7 +211,7 @@ export default async function ArticlePage({ params }: PageProps) {
 
             {/* Bottom Feed Native Ad Widget — inside article content column, no border */}
             {widgetFeed && (
-              <div className="article-bottom-feed-wrapper mt-6 mb-8">
+              <div className="ad-slot article-bottom-feed-wrapper mt-6 mb-8">
                 <AdskeeperWidget widgetId={widgetFeed} adType="feed" />
               </div>
             )}
@@ -224,12 +231,28 @@ export default async function ArticlePage({ params }: PageProps) {
             {relatedArticles.length > 0 && (
               <section className="related-block" aria-labelledby="related-heading">
                 <h2 id="related-heading">Related</h2>
-                {relatedArticles.map((story) => (
-                  <Link href={`/article/${story.slug}`} className="related-story" key={story.id}>
-                    <span className="story-kicker">{story.category?.name || 'News'}</span>
-                    <h3 className="story-title">{story.title}</h3>
-                  </Link>
-                ))}
+                {relatedArticles.map((story) => {
+                  const thumb = story.coverImage ? getMediaUrl(story.coverImage) : null
+                  return (
+                    <Link href={`/article/${story.slug}`} className={`related-story${thumb ? ' has-thumb' : ''}`} key={story.id}>
+                      {thumb && (
+                        <span className="related-thumb media-frame">
+                          <Image
+                            src={thumb}
+                            alt=""
+                            fill
+                            loading="lazy"
+                            sizes="(max-width: 700px) 112px, 96px"
+                          />
+                        </span>
+                      )}
+                      <span className="related-text">
+                        <span className="story-kicker">{story.category?.name || 'News'}</span>
+                        <h3 className="story-title">{story.title}</h3>
+                      </span>
+                    </Link>
+                  )
+                })}
               </section>
             )}
           </aside>

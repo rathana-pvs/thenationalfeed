@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import '@/app/globals.css'
 import Header from '@/components/layout/Header'
 import Navigation from '@/components/layout/Navigation'
@@ -13,6 +13,12 @@ const envUrl = process.env.NEXT_PUBLIC_SITE_URL
 const siteUrl = envUrl && !envUrl.includes('placeholder.com') ? envUrl : 'https://thenationalfeed.com'
 const siteName = process.env.NEXT_PUBLIC_SITE_NAME || 'The National Feed'
 const adskeeperSiteId = process.env.NEXT_PUBLIC_ADS_KEEPER_SITE_ID
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#ffffff',
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -55,6 +61,11 @@ export default async function FrontendLayout({
   return (
     <html lang="en">
       <head>
+        {/* Warm up ad + analytics connections early — most visitors arrive cold from Facebook on mobile */}
+        <link rel="preconnect" href="https://jsc.adskeeper.com" />
+        <link rel="preconnect" href="https://servicer.adskeeper.com" />
+        <link rel="dns-prefetch" href="https://c.adskeeper.com" />
+        <link rel="dns-prefetch" href="https://whos.amung.us" />
         {process.env.NODE_ENV === 'production' && adskeeperSiteId && (
           <script
             async

@@ -262,8 +262,9 @@ export async function getRelatedArticles(articleId: string | number): Promise<Ar
         const result = await payload.find({
           collection: 'articles',
           where,
-          limit: 3,
+          limit: 4,
           depth: 2,
+          sort: '-publishedAt',
         })
         if (result.docs && result.docs.length > 0) {
           return result.docs as unknown as Article[]

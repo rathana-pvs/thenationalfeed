@@ -91,7 +91,7 @@ export const RichText = ({
       <div className={`rich-text ${className || ''}`}>
         {serializeLexical(nodes, 'full')}
         {primaryWidgetId && (
-          <div className="my-6 w-full flex justify-center items-center">
+          <div className="ad-slot my-6 w-full flex justify-center items-center">
             <AdskeeperWidget widgetId={primaryWidgetId} adType="in-article-1" className="!my-0" />
           </div>
         )}
@@ -110,7 +110,7 @@ export const RichText = ({
 
       {/* Ad after Paragraph 1 */}
       {primaryWidgetId && (
-        <div className="my-6 w-full flex justify-center items-center">
+        <div className="ad-slot my-6 w-full flex justify-center items-center">
           <AdskeeperWidget widgetId={primaryWidgetId} adType="in-article-1" className="!my-0" />
         </div>
       )}
@@ -148,7 +148,7 @@ export const RichText = ({
           {serializeLexical(remainingNodes, 'bot')}
 
           {secondaryWidgetId && (
-            <div className="my-6 w-full flex justify-center items-center">
+            <div className="ad-slot my-6 w-full flex justify-center items-center">
               <AdskeeperWidget widgetId={secondaryWidgetId} adType="in-article-2" className="!my-0" />
             </div>
           )}
