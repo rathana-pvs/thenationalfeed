@@ -2,6 +2,9 @@ import { withPayload } from '@payloadcms/next/withPayload'
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Cached pages may be served stale for at most 1 hour while a fresh copy is
+  // rebuilt in the background (sets `stale-while-revalidate` for Cloudflare).
+  expireTime: 3600,
   images: {
     remotePatterns: [
       {

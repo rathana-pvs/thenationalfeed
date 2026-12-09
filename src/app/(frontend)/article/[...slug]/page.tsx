@@ -10,13 +10,23 @@ import { RichText } from '@/components/RichText'
 import AdskeeperWidget from '@/components/ads/AdskeeperWidget'
 import { ReadingBar } from '@/components/ui/ReadingBar'
 import { ArticleTracker } from '@/components/article/ArticleTracker'
+import { ShareLinkTracker } from '@/components/article/ShareLinkTracker'
 
 interface PageProps {
   params: Promise<{ slug: string | string[] }>
 }
 
-export const dynamic = 'force-dynamic'
+// Incremental static regeneration: each article is rendered once, then served
+// from cache and refreshed in the background at most every 60s. Publishing or
+// editing an article also clears it via revalidateTag('articles').
+// The response carries `s-maxage=60`, so Cloudflare can cache it at the edge.
 export const revalidate = 60
+export const dynamicParams = true
+
+// No articles are pre-built at deploy time; each one is cached on its first visit.
+export async function generateStaticParams() {
+  return []
+}
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const resolvedParams = await params
@@ -78,13 +88,6 @@ export default async function ArticlePage({ params }: PageProps) {
   const envUrl = process.env.NEXT_PUBLIC_SITE_URL
   const siteUrl = envUrl && !envUrl.includes('placeholder.com') ? envUrl : 'https://thenationalfeed.com'
   const siteName = process.env.NEXT_PUBLIC_SITE_NAME || 'The National Feed'
-
-  if (trackingKey) {
-    fetch(`${siteUrl}/api/track-share-link?key=${encodeURIComponent(trackingKey)}`, {
-      method: 'GET',
-      cache: 'no-store',
-    }).catch(() => {})
-  }
 
   const [article, allArticlesRes] = await Promise.all([
     getArticle(articleSlug),
@@ -149,6 +152,7 @@ export default async function ArticlePage({ params }: PageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <ArticleTracker title={article.title} slug={articleSlug} />
+      {trackingKey && <ShareLinkTracker trackingKey={trackingKey} />}
       <ReadingBar />
 
       <article key={articleSlug} className="bbc-container article-page">
