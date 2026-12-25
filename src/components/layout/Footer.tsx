@@ -18,7 +18,7 @@ export default function Footer({ settings }: FooterProps) {
           <span className="brand-wordmark">The National Feed</span>
         </Link>
         <nav className="footer-channel-list" aria-label="Footer channels">{channels.map(([label, href]) => <Link href={href} key={label}>{label}</Link>)}</nav>
-        <div className="footer-follow"><span>Follow The National Feed on:</span><div className="social-links" aria-label="Social media"><Link href="#" aria-label="X">X</Link><Link href="#" aria-label="Facebook">f</Link><Link href="#" aria-label="Instagram">◎</Link><Link href="#" aria-label="YouTube">▶</Link></div></div>
+        {/* Social links removed until real accounts exist */}
         <nav className="footer-legal-list" aria-label="Legal links">
           <Link href="/privacy">Privacy Policy</Link>
           <Link href="/policy">Editorial Policy</Link>

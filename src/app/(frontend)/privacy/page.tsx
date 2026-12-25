@@ -110,12 +110,12 @@ export default async function PrivacyPage() {
             5. Source Confidentiality and Whistleblower Data
           </h2>
           <p className="mb-3">
-            The National Feed maintains dedicated encrypted channels (including PGP mail and Signal) for confidential tips and source communications. Information received via these channels is subject to strict journalistic privilege and rigorous newsroom source-protection protocols.
+            Tips sent to us by email are kept confidential.
           </p>
           <p className="text-sm text-[var(--muted)]">
-            We do not store source identification records on unencrypted internet-facing servers. For more details on secure communications, visit our{' '}
+            To send a tip, see our{' '}
             <Link href="/contact" className="text-[var(--bbc-red)] underline font-bold">
-              Secure Tip Desk
+              Contact page
             </Link>
             .
           </p>

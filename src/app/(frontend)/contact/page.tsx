@@ -4,7 +4,7 @@ import ContactForm from '@/components/contact/ContactForm'
 
 export const metadata: Metadata = {
   title: 'Contact Us — The National Feed',
-  description: 'Reach our newsroom, investigative reporters, editors, or secure tip desk. Contact The National Feed.',
+  description: 'Send tips, corrections, and questions to The National Feed.',
 }
 
 export default async function ContactPage() {
@@ -80,18 +80,16 @@ export default async function ContactPage() {
           {/* Secure Tip & Whistleblower Box */}
           <div className="p-6 bg-white border-2 border-[var(--bbc-red)] relative">
             <div className="inline-block px-2.5 py-0.5 bg-[var(--bbc-red)] text-white text-[11px] font-mono font-bold uppercase tracking-widest mb-3">
-              Secure Tip Line · Confidential
+              Tips
             </div>
             <h3 className="font-serif text-xl font-bold text-[var(--ink)] mb-2">
-              Submit Sensitive Documents or Whistleblower Tips
+              Send Us a Tip
             </h3>
             <p className="text-sm text-[var(--muted)] leading-relaxed mb-4">
-              If you possess sensitive internal government documents, leaked regulatory briefs, or corporate lobbying records, you can reach our investigative unit through end-to-end encrypted channels.
+              Have a story we should look into? Email us.
             </p>
             <div className="space-y-2 text-xs font-mono bg-[var(--surface)] p-3 border border-[var(--line)]">
-              <div><span className="font-bold text-[var(--ink)]">SIGNAL:</span> +1 (202) 555-0198 (Tips Only)</div>
-              <div><span className="font-bold text-[var(--ink)]">PGP KEY:</span> 4A7B 9931 2C09 0E3F 2218 84E1 09B2 4D6F</div>
-              <div><span className="font-bold text-[var(--ink)]">SECURE MAIL:</span> tips@thenationalfeed.com</div>
+              <div><span className="font-bold text-[var(--ink)]">EMAIL:</span> tips@thenationalfeed.com</div>
             </div>
           </div>
 
